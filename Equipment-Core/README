@@ -1,0 +1,235 @@
+# LabGear Rental Protocol
+
+A decentralized marketplace for laboratory equipment rentals built on the Stacks blockchain, enabling researchers and institutions to securely rent and lease scientific equipment with tokenized payments.
+
+##  Overview
+
+LabGear Rental Protocol creates a trustless marketplace where equipment owners can list their laboratory instruments for rent, and researchers can access expensive scientific equipment without the burden of ownership. All transactions are secured by smart contracts and payments are processed using STX tokens.
+
+##  Key Features
+
+- **Decentralized Equipment Registry**: Register and manage laboratory equipment on-chain
+- **Secure Rental Transactions**: Smart contract-mediated rental agreements with automatic payment distribution
+- **Reputation System**: Track user and equipment owner performance
+- **Security Deposits**: Protect equipment owners with automated deposit handling
+- **Platform Analytics**: Comprehensive tracking of equipment performance and usage metrics
+- **Maintenance Management**: Toggle equipment availability for maintenance periods
+
+##  Smart Contract Architecture
+### Core Components
+
+1. **Equipment Registry**: Central database of all available laboratory equipment
+2. **Rental Transaction Ledger**: Records of all rental agreements and their status
+3. **Availability Tracker**: Real-time equipment availability and scheduling
+4. **User Activity Logs**: Historical rental data and reputation tracking
+5. **Performance Analytics**: Equipment utilization and revenue metrics
+
+### Contract States
+#### Equipment Status
+- `Available (1)`: Ready for rental
+- `Currently Rented (2)`: In active rental period
+- `Under Maintenance (3)`: Temporarily unavailable
+- `Decommissioned (4)`: Permanently removed from service
+
+#### Rental Status
+- `Active (1)`: Ongoing rental period
+- `Completed (2)`: Successfully returned
+- `Cancelled (3)`: Terminated early
+- `Overdue (4)`: Past return date
+
+##  Getting Started
+### Prerequisites
+
+- Stacks blockchain development environment
+- Clarinet CLI for testing and deployment
+- STX tokens for transactions
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone https://github.com/your-org/labgear-rental-protocol
+cd labgear-rental-protocol
+```
+
+2. Install Clarinet (if not already installed):
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+cargo install clarinet
+```
+
+3. Initialize the project:
+```bash
+clarinet check
+```
+
+### Deployment
+
+1. Configure your deployment settings in `Clarinet.toml`
+2. Deploy to testnet:
+```bash
+clarinet deploy --testnet
+```
+
+3. Deploy to mainnet:
+```bash
+clarinet deploy --mainnet
+```
+
+##  Core Functions
+### Equipment Management
+
+#### Register Equipment
+```clarity
+(register-laboratory-equipment 
+    "Centrifuge Model X1000"           ;; equipment-name
+    "High-speed laboratory centrifuge"  ;; detailed-description  
+    u1000000                           ;; daily-rental-rate (1 STX)
+    "Centrifuge"                       ;; equipment-category
+)
+```
+
+#### Update Rental Rate
+```clarity
+(modify-equipment-rental-rate 
+    u1        ;; equipment-identifier
+    u1500000  ;; new-daily-rate (1.5 STX)
+)
+```
+
+#### Toggle Maintenance Mode
+```clarity
+(toggle-equipment-maintenance-mode 
+    u1    ;; equipment-identifier
+    true  ;; enable-maintenance-mode
+)
+```
+
+### Rental Operations
+#### Initiate Rental
+```clarity
+(initiate-equipment-rental 
+    u1   ;; equipment-identifier
+    u7   ;; rental-duration-days
+)
+```
+
+#### Complete Return
+```clarity
+(complete-equipment-return u1) ;; rental-transaction-id
+```
+
+### Query Functions
+#### Get Equipment Details
+```clarity
+(get-equipment-full-details u1)           ;; equipment info
+(get-equipment-availability-info u1)      ;; availability status
+(get-equipment-performance-data u1)       ;; usage analytics
+```
+
+#### Get Rental Information
+```clarity
+(get-rental-transaction-details u1)       ;; rental details
+(check-rental-active-status u1)           ;; is rental active?
+(check-rental-overdue-status u1)          ;; is rental overdue?
+```
+
+#### Get User Data
+```clarity
+(get-user-rental-activity-summary 'SP1234...)     ;; user's rental history
+(get-equipment-owner-portfolio-summary 'SP1234...) ;; owner's equipment portfolio
+```
+
+##  Economic Model
+### Pricing Structure
+- **Daily Rental Rates**: Set by equipment owners in microSTX
+- **Security Deposits**: 10% of total rental cost
+- **Platform Fee**: 5% of rental cost (excluding security deposit)
+
+### Payment Flow
+1. Renter pays total cost + security deposit upfront
+2. Upon return:
+   - Equipment owner receives rental cost minus platform fee
+   - Renter gets security deposit back
+   - Platform retains 5% fee
+
+### Fee Distribution Example
+For a 7-day rental at 1 STX/day:
+- Total rental cost: 7 STX
+- Security deposit: 0.7 STX
+- Total payment: 7.7 STX
+- Platform fee: 0.35 STX (5% of 7 STX)
+- Owner receives: 6.65 STX
+- Security deposit returned: 0.7 STX
+
+##  Security Features
+### Input Validation
+- All user inputs are validated before processing
+- String length and content validation
+- Equipment ID existence verification
+- Rental duration limits (max 365 days)
+
+### Access Control
+- Equipment owners can only modify their own equipment
+- Renters can only return their own rentals
+- Platform admin controls fee withdrawal
+
+### Error Handling
+Comprehensive error codes for different scenarios:
+- `ERR-UNAUTHORIZED-ACCESS (100)`: Invalid permissions
+- `ERR-EQUIPMENT-NOT-EXISTS (102)`: Equipment ID not found
+- `ERR-EQUIPMENT-UNAVAILABLE (103)`: Equipment not available for rent
+- `ERR-SELF-RENTAL-PROHIBITED (111)`: Cannot rent your own equipment
+- And more...
+
+##  Analytics & Monitoring
+### Equipment Metrics
+- Total revenue generated
+- Utilization rate percentage
+- Average rental duration
+- Last maintenance date
+
+### User Tracking
+- Rental history (up to 100 records)
+- Total amount spent
+- Reputation scores
+- Completion rates
+
+### Platform Statistics
+- Total equipment registered
+- Total rental transactions
+- Accumulated platform fees
+
+##  Testing
+### Unit Tests
+```bash
+clarinet test
+```
+
+### Integration Tests
+```bash
+clarinet integrate
+```
+
+### Test Coverage
+The contract includes comprehensive tests for:
+- Equipment registration and management
+- Rental transaction flows
+- Error conditions and edge cases
+- Access control mechanisms
+- Payment distribution logic
+
+##  Configuration
+### Platform Settings
+```clarity
+platform-fee-percentage: 5%
+maximum-equipment-per-owner: 50
+maximum-rentals-per-user: 100
+blocks-per-day-estimate: 144
+```
+
+### Customizable Parameters
+- Fee percentages
+- Maximum limits
+- Block time estimates
+- Security deposit ratios
